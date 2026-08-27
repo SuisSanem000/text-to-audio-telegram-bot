@@ -1,13 +1,13 @@
-# Project Session Summary
+# Project Session Summary — Complete Build Record
 
-> Complete chronological record of the build, problem solving, and architecture decisions for the Text-to-Audio Telegram Bot.
+> Complete chronological record of all architecture decisions, bug fixes, features, and deployment configurations for the Text-to-Audio Telegram Bot.
 
 ---
 
-## 📅 Session Milestones & Timeline
+## 📅 Session Overview & Features Built
 
-### 1. Phase 1 — Harness Engineering & Documentation Setup
-- Established the complete **Harness Engineering** documentation framework:
+### 1. Harness Engineering Foundation & Documentation
+- Established complete documentation harness:
   - [`project_description.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/documentation/project_description.md): Architecture flow, zero-cost principles, and technical specs.
   - [`state.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/documentation/state.md): Dynamic tracker for active architecture, decisions, and dependencies.
   - [`tasks.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/documentation/tasks.md): Actionable, observable checklist.
@@ -16,48 +16,50 @@
 
 ---
 
-### 2. Environment Diagnostics & Resolution
+### 2. Environment Diagnostics & System Setup
 - **Issue**: Antigravity IDE reported `Error: exec: "npx": executable file not found in %PATH%`.
-- **Diagnosis**: Node.js was not installed on the Windows system.
+- **Diagnosis**: Node.js was missing from Windows system PATH.
 - **Resolution**:
   - Automatically installed **Node.js LTS v24.19.0** via `winget`.
-  - Resolved PowerShell script execution restriction via `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
-  - Verified `node`, `npm`, and `npx` functioning correctly in the terminal.
+  - Configured PowerShell execution policy: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+  - Verified `node`, `npm`, and `npx` working properly.
 
 ---
 
-### 3. Serverless vs Long Polling Analysis
-- Explored Telegram's newly introduced Serverless platform (`core.telegram.org/bots/serverless`).
-- Inspected the user's BotFather settings and confirmed that Telegram Serverless is currently in private preview / restricted rollout for specific accounts.
-- Proceeded with the standard **TypeScript + grammY + Long Polling** architecture to ensure zero-delay functionality and full compatibility with the user's Bot API token.
+### 3. Core Implementation & Architecture
+- **Language & Framework**: TypeScript 5.7 + grammY (strict mode, ES2022).
+- **Multi-Voice Neural TTS Engine** ([`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts)):
+  - Primary: High-definition Microsoft Edge Neural Voices (100% Free, zero API keys).
+    - 🇬🇧 English Male: `en-US-GuyNeural`
+    - 🇬🇧 English Female: `en-US-JennyNeural`
+    - 🇮🇷 Persian Male: `fa-IR-FaridNeural`
+    - 🇮🇷 Persian Female: `fa-IR-DilaraNeural`
+  - Fallback: Google Translate TTS API for redundancy.
+- **Bilingual Validation & Auto-Detection** ([`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts)):
+  - Automatically detects Persian (`[\u0600-\u06FF]`) vs English (`[a-zA-Z]`) text.
+  - Rejects empty, emoji-only strings and messages $> 1000$ characters with bilingual error feedback.
+- **Interactive UI & Menus** ([`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts)):
+  - **Persistent Bottom Keyboard**: Always visible quick buttons (`[🎙️ Choose Voice]` & `[❓ Help]`).
+  - **Interactive Inline Selection Card**: Visual checkmarked buttons (`[✅ 👨 Male]` / `[👩 Female]`).
+  - **Native Telegram Bot Commands**: Registered via `bot.api.setMyCommands(...)`.
+- **Entry Point** ([`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts)):
+  - Thin coordinator (<35 lines) managing long polling and graceful shutdown.
+- **AI Router** ([`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md)):
+  - Strict <100 lines coordinator adhering to Harness Tip 4.
 
 ---
 
-### 4. Phase 2 — Core Implementation (Dependency Order)
-Implemented modular, type-safe TypeScript codebase:
-- [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts): Environment variable validation for `TELEGRAM_BOT_TOKEN`.
-- [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts): Validation logic ensuring English alphabet presence, non-empty text, and $<1000$ character limits.
-- [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts): 100% free speech synthesis with automatic chunk splitting and in-memory audio buffers.
-- [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts): grammY bot routing for `/start`, `/help`, `record_voice` chat action, and `sendVoice` replies.
-- [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts): Thin coordinator entry point (<30 lines) with graceful shutdown handling.
-- [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md): Coordinator router file (<100 lines) per Harness Tip 4.
-
----
-
-### 5. Automated Verification & Live Deployment
+### 4. Verification & Testing
 - **TypeScript Typecheck**: `npm run typecheck` $\rightarrow$ 0 errors.
-- **Automated Test Suite**: [`tests/test-pipeline.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/tests/test-pipeline.ts) executed all 4 validator test cases and generated a 32KB audio buffer.
-- **Live Execution**: Started bot in background; verified active connection to Telegram API servers for `@sanem_text2audio_bot`.
-- **User Verification**: User tested directly on Telegram and confirmed audio generation is working perfectly!
+- **Automated Pipeline Tests** ([`tests/test-pipeline.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/tests/test-pipeline.ts)):
+  - Validated English & Persian language detection.
+  - Successfully generated audio buffers for all 4 neural voice combinations.
+- **Edge TTS Integration Tests** ([`tests/test-edge-tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/tests/test-edge-tts.ts)):
+  - Verified multi-voice generation on disk and buffer streams.
 
 ---
 
-## 🎯 Next Steps Roadmap
-
-1. **Male Voice Option**:
-   - Integrate natural male voice synthesis (e.g. Edge TTS neural models `en-US-GuyNeural` / `en-US-ChristopherNeural` or voice pitch configurations).
-   - Add a `/voice` or `/settings` command to toggle between Male 👨 and Female 👩 voices.
-2. **Persian (Farsi) Language Support**:
-   - Extend [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) with Persian Unicode range detection (`[\u0600-\u06FF]`).
-   - Add Persian TTS synthesis (`fa-IR` voice models / `fa` translation TTS).
-   - Auto-detect language or allow users to select their preferred language.
+### 5. 24/7 Cloud Deployment Setup
+- **`render.yaml`**: Pre-configured Blueprint for free Render.com background worker deployment.
+- **`Dockerfile` & `.dockerignore`**: Production multi-stage Alpine container.
+- **`.github/workflows/ci.yml`**: Automated CI pipeline running typecheck and build on every push.

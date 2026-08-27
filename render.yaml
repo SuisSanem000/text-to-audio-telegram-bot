@@ -1,5 +1,5 @@
 services:
-  - type: worker
+  - type: web
     name: text-to-audio-telegram-bot
     runtime: node
     plan: free

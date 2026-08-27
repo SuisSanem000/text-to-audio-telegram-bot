@@ -47,7 +47,7 @@ A computer somewhere in the world **must** be running the code. That is why we u
 
 #### 2-Minute Step-by-Step Setup:
 1. Open **[dashboard.render.com](https://dashboard.render.com/)** on any browser (PC or phone) and sign in with GitHub.
-2. Click **New +** $\rightarrow$ select **Background Worker** (or Web Service).
+2. Click **New +** $\rightarrow$ select **Web Service**.
 3. Select your repository: **`text-to-audio-telegram-bot`**.
 4. In the settings:
    - **Build Command**: `npm install && npm run build`
@@ -55,7 +55,7 @@ A computer somewhere in the world **must** be running the code. That is why we u
 5. Under **Environment Variables**, click **Add Environment Variable**:
    - **Key**: `TELEGRAM_BOT_TOKEN`
    - **Value**: `your_telegram_bot_token_here` (Copy from @BotFather)
-6. Click **Create Background Worker** (or **Deploy**).
+6. Click **Create Web Service** (or **Deploy**).
 
 > **Result**: Once Render finishes deploying (green **"Live"** status), **Render's servers will run your bot 24/7 for free**. You can turn off your PC, and the bot will continue responding on your phone anytime!
 

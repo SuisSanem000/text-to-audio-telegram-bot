@@ -4,6 +4,9 @@
   "description": "Telegram Bot that converts English text into spoken voice audio messages",
   "type": "module",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",

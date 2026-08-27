@@ -1,71 +1,97 @@
-# Text-to-Audio Telegram Bot — Project Description
+# Text-to-Audio Telegram Bot — Project Description (Telegram Serverless)
 
 ## Overview
 
-A lightweight Telegram bot built with TypeScript that receives English text messages from users, converts them into spoken audio using a free Text-to-Speech engine, and sends the audio back as a Telegram voice message. The bot runs locally via **long polling** — no webhooks, no public URLs, no cloud deployment required.
+A lightweight, zero-cost Telegram bot that receives English text messages and converts them into spoken audio/voice messages. 
+
+**Execution Environment**: The bot runs **directly on Telegram's official Serverless infrastructure** ([core.telegram.org/bots/serverless](https://core.telegram.org/bots/serverless)). 
+- ❌ **No PC or local process needed** to stay on
+- ❌ **No third-party cloud providers** (AWS, Render, Railway, etc.)
+- ✅ **100% hosted & executed by Telegram** inside isolated V8 sandboxes adjacent to the Telegram Bot API servers.
 
 ## Architecture Flow
 
 ```
-User sends text message
+User sends text in Telegram
         │
         ▼
-┌─────────────────────┐
-│  grammY Bot Handler  │  ← Long Polling (getUpdates)
-│  (message listener)  │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  Input Validation    │  ← English text only, length limits,
-│                      │    reject empty/emoji-only strings
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  Edge TTS Engine     │  ← Free Microsoft Edge TTS via edge-tts npm
-│  (text → OGG/MP3)   │    No API key, no rate limits
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  Telegram sendVoice  │  ← Bot sends OGG audio back to the user
-│  (voice message)     │
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  Cleanup temp file   │  ← Delete generated audio from disk
-└─────────────────────┘
+┌────────────────────────────────────────┐
+│   Telegram Serverless Infrastructure    │  ← Telegram receives update natively
+└──────────────────┬─────────────────────┘
+                   │
+                   ▼
+┌────────────────────────────────────────┐
+│       `handlers/message.js`            │  ← Serverless event handler
+│       (Default Export Function)        │
+└──────────────────┬─────────────────────┘
+                   │
+                   ▼
+┌────────────────────────────────────────┐
+│       `lib/validator.js`               │  ← Rejects non-English, emoji-only,
+│       (Input Validation)               │    empty or >1000 char strings
+└──────────────────┬─────────────────────┘
+                   │
+                   ▼
+┌────────────────────────────────────────┐
+│       `lib/tts.js`                     │  ← Generates TTS voice audio URL
+│       (Free Web TTS Engine)            │    (Google Translate TTS / free audio stream)
+└──────────────────┬─────────────────────┘
+                   │
+                   ▼
+┌────────────────────────────────────────┐
+│       `api.sendVoice`                  │  ← Native Telegram Serverless SDK
+│       (Telegram Bot API)               │    Sends voice message directly to chat
+└────────────────────────────────────────┘
 ```
 
 ## Technology Stack
 
-| Layer            | Technology                  | Why                                                    |
-| ---------------- | --------------------------- | ------------------------------------------------------ |
-| Language          | TypeScript 5.x             | Type safety, modern JS features                         |
-| Runtime           | Node.js 20+                | LTS, stable, native ESM support                         |
-| Bot Framework     | grammY                     | Modern, fast, excellent TypeScript support, free         |
-| TTS Engine        | edge-tts (npm)             | **100% free**, no API key, uses Microsoft Edge's TTS    |
-| Dev Runner        | tsx                        | Zero-config TS execution, fast startup                  |
-| Env Management    | dotenv                     | Load `.env` file for bot token                          |
-| Polling Mode      | grammY built-in polling    | Zero-config, no public URL needed                       |
+| Layer                | Technology                         | Why                                                               |
+| -------------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| **Hosting Platform** | Telegram Serverless                | **Official Telegram hosting**; 0 servers, 0 cost, 24/7 uptime    |
+| **Runtime**          | Telegram V8 Isolate (`sdk`)        | Ultra-fast execution right next to Telegram Bot API                |
+| **Deployment CLI**   | `@tgcloud/cli` (`npx tgcloud`)     | Official CLI for atomic push, diff, testing, and migrations       |
+| **Language**         | JavaScript / TypeScript (ESM)      | Native ES Modules supported by Telegram Serverless                |
+| **TTS Engine**       | Free Web TTS stream / URL generator| **100% Free**, zero API keys, direct Telegram audio delivery     |
+| **Bot API Interface**| `sdk` (`import { api } from 'sdk'`)| Built-in Serverless SDK for Telegram Bot API methods              |
 
-> **All tools are fully free** — no paid APIs, no usage quotas, no credit cards.
+> **100% Free**: No subscription, no credit cards, no servers to maintain.
 
-## Environment Variables
+## Project Structure (Telegram Serverless Pattern)
 
-| Variable            | Required | Description                                      |
-| ------------------- | -------- | ------------------------------------------------ |
-| `TELEGRAM_BOT_TOKEN`| ✅ Yes   | Bot token from [@BotFather](https://t.me/BotFather) |
+```
+text-to-audio-telegram-bot/
+├── documentation/               # Harness & project docs
+│   ├── project_description.md
+│   ├── state.md
+│   ├── tasks.md
+│   ├── project_technical.md
+│   ├── ai_cicd_guide.md
+│   └── harness.md
+├── handlers/                    # Update handlers (entry points)
+│   └── message.js               # Message handler for text & commands
+├── lib/                         # Shared reusable modules
+│   ├── tts.js                   # TTS audio URL generator
+│   └── validator.js             # English text validator
+├── AGENTS.md                    # AI agent instructions (read by tgcloud & IDE)
+├── package.json                 # Project manifest & tgcloud scripts
+└── .gitignore                   # Excludes .tgcloud/ and node_modules/
+```
+
+## Environment & Authentication
+
+| Variable / Token | Where it comes from | Description |
+| --- | --- | --- |
+| **CLI Access Token** | `@BotFather` → Bot → Serverless → CLI Access | Used by `npx tgcloud login` to authenticate deployment |
+| **Bot API Token** | Handled automatically by Telegram Serverless | The built-in `sdk` automatically authorizes Bot API calls |
 
 ## Key Design Decisions
 
-1. **edge-tts over google-tts-api**: `edge-tts` has no request limits, no CAPTCHA issues, produces high-quality audio, and requires zero API keys.
-2. **grammY over Telegraf**: grammY has better TypeScript types, active maintenance, and built-in plugin ecosystem.
-3. **Long Polling over Webhooks**: Eliminates need for public URL, SSL, or reverse proxy — ideal for local development and the 2-hour time constraint.
-4. **OGG format**: Telegram's native voice message format. No conversion step needed.
+1. **Telegram Serverless over Self-Hosted**: Code runs 24/7 on Telegram's infrastructure with zero hosting cost or server maintenance.
+2. **URL-based Voice Delivery (`sendVoice`)**: Telegram Bot API's `sendVoice` natively accepts audio URLs. We supply a direct free TTS audio stream URL without requiring local disk storage.
+3. **Event-Driven Handlers**: No polling loop or custom webhook server needed; Telegram automatically routes incoming updates to `handlers/message.js`.
+4. **Local Dry-Run Testing**: Uses `npx tgcloud run handlers/message '{...}'` to test logic locally without deploying.
 
 ## Source of Truth
 
-> **The code is the source of truth.** This document describes intent and architecture. For implementation details, always refer to the actual source files. See → `src/` directory (to be created in Phase 2).
+> **The code is the source of truth.** For implementation details, refer to `handlers/message.js`, `lib/tts.js`, and `lib/validator.js`.

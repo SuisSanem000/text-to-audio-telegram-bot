@@ -5,13 +5,13 @@
 ## Active Architecture
 
 - **Pattern**: Single-process Telegram bot with Long Polling
-- **Entry point**: `src/index.ts` (< 30 lines coordinator)
+- **Entry point**: [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts) (< 30 lines coordinator)
 - **Modules**:
-  - `src/bot.ts` — grammY bot instance, commands (`/start`, `/help`) & text handler
-  - `src/tts.ts` — Google TTS API wrapper (text $\rightarrow$ audio buffer)
-  - `src/validator.ts` — Input validation (English characters, length limits, empty/emoji filtering)
-  - `src/config.ts` — Environment variable loading & validation (`TELEGRAM_BOT_TOKEN`)
-  - `AGENTS.md` — AI coordinator & project router (< 100 lines)
+  - [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) — grammY bot instance, commands (`/start`, `/help`) & text handler
+  - [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) — Google TTS API wrapper (text $\rightarrow$ audio buffer)
+  - [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) — Input validation (English characters, length limits, empty/emoji filtering)
+  - [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts) — Environment variable loading & validation (`TELEGRAM_BOT_TOKEN`)
+  - [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md) — AI coordinator & project router (< 100 lines)
 - **Data flow**: Telegram Update $\rightarrow$ `src/bot.ts` $\rightarrow$ `src/validator.ts` $\rightarrow$ `src/tts.ts` $\rightarrow$ Telegram `ctx.replyWithVoice`
 
 ## Current Dependencies
@@ -27,30 +27,25 @@
 ## Completed Milestones
 
 - [x] Project repository initialized
-- [x] Node.js LTS (v24) & npm verified
+- [x] Node.js LTS (v24) & npm verified and configured
 - [x] Architecture & documentation harness established
-- [x] Package dependencies installed & configured (`grammy`, `google-tts-api`, `dotenv`, `tsx`, `typescript`)
-- [x] Core modules implemented (`src/config.ts`, `src/validator.ts`, `src/tts.ts`, `src/bot.ts`, `src/index.ts`)
-- [x] AI agent coordinator `AGENTS.md` created (< 100 lines)
-- [x] TypeScript type checking (`tsc --noEmit`) verified with 0 errors
-- [x] Automated unit & TTS synthesis tests in `tests/test-pipeline.ts` passed
+- [x] Core modules implemented and verified (`config.ts`, `validator.ts`, `tts.ts`, `bot.ts`, `index.ts`)
+- [x] Automated test pipeline created (`tests/test-pipeline.ts`)
+- [x] Live bot deployed and verified in Telegram chat (`@sanem_text2audio_bot`)
+- [x] Comprehensive [`README.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/README.md) and [`summary.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/documentation/summary.md) generated
 
-## Active Decisions
+## Active Roadmap (Next Up)
 
-| Decision | Status | Rationale |
-| --- | --- | --- |
-| Use grammY framework | ✅ Final | Modern, native TypeScript support, active maintenance |
-| Use google-tts-api | ✅ Final | 100% free, zero API keys, supports chunking for long text |
-| Long Polling via `bot.start()` | ✅ Final | Zero-config, direct connection to Telegram servers |
-| Memory Buffer Voice Delivery | ✅ Final | Direct buffer upload via `ctx.replyWithVoice`, no disk I/O bottlenecks |
-| Strict validation rules | ✅ Final | Rejects empty, emoji-only, non-English text, and >1000 chars |
+- [ ] **Feature 1**: Add Male Voice (👨) vs Female Voice (👩) selection
+- [ ] **Feature 2**: Add Persian (🇮🇷 Farsi) language recognition & speech synthesis
+- [ ] **Feature 3**: User settings keyboard (Inline Buttons for voice/language options)
 
 ---
 
 ## Technical Aspects — Harness Engineering Principles Applied
 
 ### Principle: You Make the Decisions; the Agent Does the Typing (Tip 1)
-All architectural choices are documented and reflected with comments in source files (`src/config.ts`, `src/validator.ts`, `src/tts.ts`, `src/bot.ts`, `src/index.ts`).
+All architectural choices are documented and reflected with comments in source files.
 
 ### Principle: Point Docs at Live Code, Don't Describe It (Tip 3)
 - Bot setup & routing $\rightarrow$ [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts)
@@ -63,15 +58,13 @@ All architectural choices are documented and reflected with comments in source f
 - `AGENTS.md` is strictly under 100 lines.
 - `src/index.ts` is strictly under 30 lines.
 
-### Principle: Define 'Done' as Something You Can See (Tip 13)
-All tests in `tests/test-pipeline.ts` executed with visible verification logs (validation + 32KB audio buffer synthesis).
-
 ---
 
 ## File Index (Source of Truth Pointers)
 
 | File | Purpose | Status |
 | --- | --- | --- |
+| [`README.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/README.md) | User-facing documentation & project guide | ✅ Complete |
 | [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts) | Entry point & graceful shutdown | ✅ Complete |
 | [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) | Bot routing & voice message response | ✅ Complete |
 | [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) | Google TTS synthesis pipeline | ✅ Complete |
@@ -79,5 +72,4 @@ All tests in `tests/test-pipeline.ts` executed with visible verification logs (v
 | [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts) | Env var validation (`TELEGRAM_BOT_TOKEN`) | ✅ Complete |
 | [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md) | AI agent coordinator | ✅ Complete |
 | [`package.json`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/package.json) | Dependencies & npm scripts | ✅ Complete |
-| [`.gitignore`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.gitignore) | Git exclusion rules | ✅ Complete |
 | [`.env`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.env) | Secret bot token | ✅ Configured |

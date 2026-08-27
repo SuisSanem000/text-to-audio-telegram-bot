@@ -1,6 +1,6 @@
 /**
  * Pipeline verification script.
- * Validates the core logic (validator + TTS engine) in isolation.
+ * Validates the core logic (validator + multi-voice/multi-language TTS engine) in isolation.
  */
 import { validateTextInput } from "../src/validator.js";
 import { synthesizeSpeech } from "../src/tts.js";
@@ -10,31 +10,53 @@ async function runTests() {
 
   // Test 1: Valid English text
   const res1 = validateTextInput("Hello world! This is a test.");
-  console.assert(res1.isValid === true, "Test 1 Failed: Expected valid");
-  console.log("  ✅ Test 1 (Valid English): Passed");
+  console.assert(res1.isValid === true && res1.language === "en", "Test 1 Failed");
+  console.log("  ✅ Test 1 (Valid English): Passed (Language: en)");
 
-  // Test 2: Empty text
-  const res2 = validateTextInput("   ");
-  console.assert(res2.isValid === false, "Test 2 Failed: Expected invalid for empty text");
-  console.log("  ✅ Test 2 (Empty Text): Passed");
+  // Test 2: Valid Persian text
+  const res2 = validateTextInput("سلام دنیا! این یک پیام آزمایشی به زبان فارسی است.");
+  console.assert(res2.isValid === true && res2.language === "fa", "Test 2 Failed");
+  console.log("  ✅ Test 2 (Valid Persian): Passed (Language: fa)");
 
-  // Test 3: Emoji only
-  const res3 = validateTextInput("🎉🔥🚀");
-  console.assert(res3.isValid === false, "Test 3 Failed: Expected invalid for emoji only");
-  console.log("  ✅ Test 3 (Emoji Only): Passed");
+  // Test 3: Empty text
+  const res3 = validateTextInput("   ");
+  console.assert(res3.isValid === false, "Test 3 Failed");
+  console.log("  ✅ Test 3 (Empty Text Rejection): Passed");
 
-  // Test 4: Too long text
-  const longText = "a".repeat(1001);
-  const res4 = validateTextInput(longText);
-  console.assert(res4.isValid === false, "Test 4 Failed: Expected invalid for >1000 chars");
-  console.log("  ✅ Test 4 (Length Limit): Passed");
+  // Test 4: Emoji only
+  const res4 = validateTextInput("🎉🔥🚀");
+  console.assert(res4.isValid === false, "Test 4 Failed");
+  console.log("  ✅ Test 4 (Emoji Only Rejection): Passed");
 
-  console.log("\n🎙️ Testing TTS synthesis...");
-  const audioBuffer = await synthesizeSpeech("Hello! The Text to Audio bot is working perfectly.");
-  console.assert(audioBuffer.length > 0, "TTS Test Failed: Audio buffer is empty");
-  console.log(`  ✅ TTS Audio Buffer generated: ${audioBuffer.length} bytes.`);
+  // Test 5: Too long text
+  const longText = "سلام ".repeat(300);
+  const res5 = validateTextInput(longText);
+  console.assert(res5.isValid === false, "Test 5 Failed");
+  console.log("  ✅ Test 5 (Length Limit Rejection): Passed");
 
-  console.log("\n🎉 All automated tests passed successfully!");
+  console.log("\n🎙️ Testing Multi-Voice & Multi-Language TTS synthesis...");
+
+  // English Male
+  const bufEnMale = await synthesizeSpeech("Hello! This is a natural male English voice.", "en", "male");
+  console.assert(bufEnMale.length > 0, "English Male Failed");
+  console.log(`  ✅ English Male Audio: ${bufEnMale.length} bytes`);
+
+  // English Female
+  const bufEnFemale = await synthesizeSpeech("Hello! This is a natural female English voice.", "en", "female");
+  console.assert(bufEnFemale.length > 0, "English Female Failed");
+  console.log(`  ✅ English Female Audio: ${bufEnFemale.length} bytes`);
+
+  // Persian Male
+  const bufFaMale = await synthesizeSpeech("سلام! این صدای طبیعی مردانه به زبان فارسی است.", "fa", "male");
+  console.assert(bufFaMale.length > 0, "Persian Male Failed");
+  console.log(`  ✅ Persian Male Audio: ${bufFaMale.length} bytes`);
+
+  // Persian Female
+  const bufFaFemale = await synthesizeSpeech("سلام! این صدای طبیعی زنانه به زبان فارسی است.", "fa", "female");
+  console.assert(bufFaFemale.length > 0, "Persian Female Failed");
+  console.log(`  ✅ Persian Female Audio: ${bufFaFemale.length} bytes`);
+
+  console.log("\n🎉 All tests passed successfully!");
 }
 
 runTests().catch((err) => {

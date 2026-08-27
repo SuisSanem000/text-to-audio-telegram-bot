@@ -1,0 +1,10 @@
+services:
+  - type: worker
+    name: text-to-audio-telegram-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

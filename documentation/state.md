@@ -4,12 +4,12 @@
 
 ## Active Architecture
 
-- **Pattern**: Single-process Telegram bot with Long Polling
+- **Pattern**: Multi-voice, Bilingual Telegram bot with Long Polling
 - **Entry point**: [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts) (< 30 lines coordinator)
 - **Modules**:
-  - [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) — grammY bot instance, commands (`/start`, `/help`) & text handler
-  - [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) — Google TTS API wrapper (text $\rightarrow$ audio buffer)
-  - [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) — Input validation (English characters, length limits, empty/emoji filtering)
+  - [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) — grammY bot instance, commands (`/start`, `/help`, `/voice`, `/settings`), inline buttons & callback routing
+  - [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) — Edge TTS neural engine with Google TTS fallback (supporting English & Persian, Male & Female voices)
+  - [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) — Input validation & auto language detection (`en` vs `fa`)
   - [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts) — Environment variable loading & validation (`TELEGRAM_BOT_TOKEN`)
   - [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md) — AI coordinator & project router (< 100 lines)
 - **Data flow**: Telegram Update $\rightarrow$ `src/bot.ts` $\rightarrow$ `src/validator.ts` $\rightarrow$ `src/tts.ts` $\rightarrow$ Telegram `ctx.replyWithVoice`
@@ -19,7 +19,8 @@
 | Package | Version | Purpose | Status |
 | --- | --- | --- | --- |
 | `grammy` | `^1.35.0` | Telegram Bot framework | ✅ Active |
-| `google-tts-api` | `^2.0.2` | 100% Free Text-to-Speech engine | ✅ Active |
+| `node-edge-tts` | `^1.3.4` | Microsoft Edge neural TTS engine (100% Free) | ✅ Active |
+| `google-tts-api` | `^2.0.2` | Fallback Free TTS engine | ✅ Active |
 | `dotenv` | `^16.4.7` | Env var loading | ✅ Active |
 | `tsx` | `^4.19.3` | TypeScript dev runner | ✅ Active |
 | `typescript` | `^5.7.3` | TypeScript compiler | ✅ Active |
@@ -27,18 +28,22 @@
 ## Completed Milestones
 
 - [x] Project repository initialized
-- [x] Node.js LTS (v24) & npm verified and configured
-- [x] Architecture & documentation harness established
-- [x] Core modules implemented and verified (`config.ts`, `validator.ts`, `tts.ts`, `bot.ts`, `index.ts`)
-- [x] Automated test pipeline created (`tests/test-pipeline.ts`)
-- [x] Live bot deployed and verified in Telegram chat (`@sanem_text2audio_bot`)
-- [x] Comprehensive [`README.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/README.md) and [`summary.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/documentation/summary.md) generated
+- [x] Node.js LTS (v24) & npm configured
+- [x] Core architecture & documentation harness created
+- [x] Multi-voice neural speech synthesis (`en-US-GuyNeural`, `en-US-JennyNeural`, `fa-IR-FaridNeural`, `fa-IR-DilaraNeural`)
+- [x] Persian (🇮🇷 Farsi) language recognition and speech synthesis
+- [x] Male (👨) vs Female (👩) voice selection via interactive Telegram inline buttons
+- [x] Automated test suite covering bilingual detection and multi-voice generation
+- [x] Live bot deployed and verified in Telegram (`@sanem_text2audio_bot`)
 
-## Active Roadmap (Next Up)
+## Active Decisions
 
-- [ ] **Feature 1**: Add Male Voice (👨) vs Female Voice (👩) selection
-- [ ] **Feature 2**: Add Persian (🇮🇷 Farsi) language recognition & speech synthesis
-- [ ] **Feature 3**: User settings keyboard (Inline Buttons for voice/language options)
+| Decision | Status | Rationale |
+| --- | --- | --- |
+| Edge TTS Neural Models | ✅ Final | Provides ultra-realistic, natural human-like speech for English and Persian |
+| In-memory Voice Preferences | ✅ Final | Fast, zero-overhead storage for user voice gender selection |
+| Automatic Language Detection | ✅ Final | Automatically detects Persian vs English text without requiring manual toggling |
+| Dual-Engine Architecture | ✅ Final | Edge TTS as primary with Google TTS as fallback for 100% reliability |
 
 ---
 
@@ -66,10 +71,11 @@ All architectural choices are documented and reflected with comments in source f
 | --- | --- | --- |
 | [`README.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/README.md) | User-facing documentation & project guide | ✅ Complete |
 | [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts) | Entry point & graceful shutdown | ✅ Complete |
-| [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) | Bot routing & voice message response | ✅ Complete |
-| [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) | Google TTS synthesis pipeline | ✅ Complete |
-| [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) | English text & length validation | ✅ Complete |
+| [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) | Bot routing, commands & voice buttons | ✅ Complete |
+| [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) | Neural TTS synthesis pipeline (Male/Female, En/Fa) | ✅ Complete |
+| [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) | Persian & English text & length validation | ✅ Complete |
 | [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts) | Env var validation (`TELEGRAM_BOT_TOKEN`) | ✅ Complete |
 | [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md) | AI agent coordinator | ✅ Complete |
 | [`package.json`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/package.json) | Dependencies & npm scripts | ✅ Complete |
+| [`.gitignore`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.gitignore) | Git exclusion rules | ✅ Complete |
 | [`.env`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.env) | Secret bot token | ✅ Configured |

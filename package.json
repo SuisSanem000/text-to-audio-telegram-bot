@@ -23,7 +23,8 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "google-tts-api": "^2.0.2",
-    "grammy": "^1.35.0"
+    "grammy": "^1.35.0",
+    "node-edge-tts": "^1.2.10"
   },
   "devDependencies": {
     "@types/node": "^22.13.5",

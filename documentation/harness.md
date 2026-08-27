@@ -63,6 +63,4 @@
 
 The video concludes by emphasizing that **software engineers are still 100% needed**. However, the role is shifting from writing raw code line by line to **designing, maintaining, and automating controlled environments** that generate high-quality code safely.
 
-🧩 I can generate a custom interactive quiz from this video's tips to help you test your understanding of harness engineering concepts.
-
 ---

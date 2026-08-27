@@ -1,6 +1,6 @@
 /**
- * Harness Engineering Tip 4: Thin coordinator (<30 lines).
- * Entry point for starting the Telegram Bot with Long Polling.
+ * Harness Engineering Tip 4: Thin coordinator (<35 lines).
+ * Entry point for starting the Telegram Bot with Long Polling and native menu registration.
  */
 import { bot } from "./bot.js";
 import { config } from "./config.js";
@@ -16,6 +16,16 @@ const stopBot = async (signal: string) => {
 
 process.once("SIGINT", () => stopBot("SIGINT"));
 process.once("SIGTERM", () => stopBot("SIGTERM"));
+
+// Register native Telegram bot menu commands on startup
+bot.api.setMyCommands([
+  { command: "start", description: "🚀 Start & Welcome / شروع" },
+  { command: "voice", description: "🎙️ Choose Voice (Male / Female) / انتخاب صدا" },
+  { command: "menu", description: "⚙️ Main Menu / منوی اصلی" },
+  { command: "help", description: "❓ Help & Usage / راهنما" },
+]).catch((err) => {
+  console.warn("Could not set bot commands menu:", err);
+});
 
 // Start Long Polling against Telegram API servers
 bot.start({

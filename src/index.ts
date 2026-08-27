@@ -1,7 +1,7 @@
 /**
- * Harness Engineering Tip 4: Thin coordinator (<45 lines).
+ * Harness Engineering Tip 4: Thin coordinator (<55 lines).
  * Entry point for starting the Telegram Bot with Long Polling, native menu registration,
- * and a lightweight HTTP health-check server for Render Free Tier web hosting.
+ * lightweight HTTP health-check server, and automated keep-alive ping for Render Free Tier 24/7 uptime.
  */
 import http from "http";
 import { bot } from "./bot.js";
@@ -18,6 +18,21 @@ const server = http.createServer((_req, res) => {
 
 server.listen(port, () => {
   console.log(`🌐 Health-check server listening on port ${port}`);
+
+  // Automated Keep-Alive: Prevents Render free tier from sleeping after 15 min
+  const renderExternalUrl = process.env.RENDER_EXTERNAL_URL;
+  if (renderExternalUrl) {
+    const PING_INTERVAL = 10 * 60 * 1000; // Ping every 10 minutes (before 15 min idle threshold)
+    setInterval(async () => {
+      try {
+        await fetch(renderExternalUrl);
+        console.log(`⏱️ Keep-alive ping sent to ${renderExternalUrl}`);
+      } catch (err) {
+        console.warn("Keep-alive ping failed:", err);
+      }
+    }, PING_INTERVAL);
+    console.log(`🔄 Auto keep-alive enabled for ${renderExternalUrl}`);
+  }
 });
 
 // Handle graceful shutdown

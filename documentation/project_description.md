@@ -1,97 +1,67 @@
-# Text-to-Audio Telegram Bot — Project Description (Telegram Serverless)
+# Text-to-Audio Telegram Bot — Project Description
 
 ## Overview
 
-A lightweight, zero-cost Telegram bot that receives English text messages and converts them into spoken audio/voice messages. 
+A lightweight, modern TypeScript Telegram Bot that converts English and Persian text messages into high-quality spoken audio/voice notes using **100% free Neural Text-to-Speech** technology with **Male & Female voice options**.
 
-**Execution Environment**: The bot runs **directly on Telegram's official Serverless infrastructure** ([core.telegram.org/bots/serverless](https://core.telegram.org/bots/serverless)). 
-- ❌ **No PC or local process needed** to stay on
-- ❌ **No third-party cloud providers** (AWS, Render, Railway, etc.)
-- ✅ **100% hosted & executed by Telegram** inside isolated V8 sandboxes adjacent to the Telegram Bot API servers.
+---
+
+## Execution Modes & 24/7 Availability
+
+### 1. Local Development (Your PC)
+- The bot process runs in your terminal (`npm run dev`).
+- Perfect for development and rapid testing.
+- **Limitation**: When your PC is turned off, this local process stops, and the bot goes offline.
+
+### 2. Cloud Hosting (24/7 Online Without PC)
+- **GitHub is only code storage** (stores and versions files, but does not run them).
+- To keep the bot active 24/7 while your PC is off, the repository is connected to a free cloud host like **[Render.com](https://dashboard.render.com/)** using the pre-configured `render.yaml` or `Dockerfile`.
+- Render runs the Node.js process 24/7 on its servers for free.
+
+---
 
 ## Architecture Flow
 
 ```
-User sends text in Telegram
+User sends text (English 🇬🇧 or Persian 🇮🇷)
         │
         ▼
-┌────────────────────────────────────────┐
-│   Telegram Serverless Infrastructure    │  ← Telegram receives update natively
-└──────────────────┬─────────────────────┘
-                   │
-                   ▼
-┌────────────────────────────────────────┐
-│       `handlers/message.js`            │  ← Serverless event handler
-│       (Default Export Function)        │
-└──────────────────┬─────────────────────┘
-                   │
-                   ▼
-┌────────────────────────────────────────┐
-│       `lib/validator.js`               │  ← Rejects non-English, emoji-only,
-│       (Input Validation)               │    empty or >1000 char strings
-└──────────────────┬─────────────────────┘
-                   │
-                   ▼
-┌────────────────────────────────────────┐
-│       `lib/tts.js`                     │  ← Generates TTS voice audio URL
-│       (Free Web TTS Engine)            │    (Google Translate TTS / free audio stream)
-└──────────────────┬─────────────────────┘
-                   │
-                   ▼
-┌────────────────────────────────────────┐
-│       `api.sendVoice`                  │  ← Native Telegram Serverless SDK
-│       (Telegram Bot API)               │    Sends voice message directly to chat
-└────────────────────────────────────────┘
+┌───────────────────────────────┐
+│ grammY Bot Handler            │  ← Long Polling against Telegram API
+│ (src/bot.ts)                  │
+└───────────────┬───────────────┘
+                │
+                ├───▶ [src/validator.ts] ──▶ Detects English vs Persian, length limits
+                │
+                ├───▶ [User Preference]  ──▶ 👨 Male Voice vs 👩 Female Voice
+                │
+                ├───▶ [src/tts.ts]       ──▶ Edge Neural TTS Engine (with fallback)
+                │
+                ▼
+┌───────────────────────────────┐
+│ Telegram sendVoice            │  ← Direct audio buffer delivery
+│ (voice message note)          │
+└───────────────────────────────┘
 ```
+
+---
 
 ## Technology Stack
 
-| Layer                | Technology                         | Why                                                               |
-| -------------------- | ---------------------------------- | ----------------------------------------------------------------- |
-| **Hosting Platform** | Telegram Serverless                | **Official Telegram hosting**; 0 servers, 0 cost, 24/7 uptime    |
-| **Runtime**          | Telegram V8 Isolate (`sdk`)        | Ultra-fast execution right next to Telegram Bot API                |
-| **Deployment CLI**   | `@tgcloud/cli` (`npx tgcloud`)     | Official CLI for atomic push, diff, testing, and migrations       |
-| **Language**         | JavaScript / TypeScript (ESM)      | Native ES Modules supported by Telegram Serverless                |
-| **TTS Engine**       | Free Web TTS stream / URL generator| **100% Free**, zero API keys, direct Telegram audio delivery     |
-| **Bot API Interface**| `sdk` (`import { api } from 'sdk'`)| Built-in Serverless SDK for Telegram Bot API methods              |
-
-> **100% Free**: No subscription, no credit cards, no servers to maintain.
-
-## Project Structure (Telegram Serverless Pattern)
-
-```
-text-to-audio-telegram-bot/
-├── documentation/               # Harness & project docs
-│   ├── project_description.md
-│   ├── state.md
-│   ├── tasks.md
-│   ├── project_technical.md
-│   ├── ai_cicd_guide.md
-│   └── harness.md
-├── handlers/                    # Update handlers (entry points)
-│   └── message.js               # Message handler for text & commands
-├── lib/                         # Shared reusable modules
-│   ├── tts.js                   # TTS audio URL generator
-│   └── validator.js             # English text validator
-├── AGENTS.md                    # AI agent instructions (read by tgcloud & IDE)
-├── package.json                 # Project manifest & tgcloud scripts
-└── .gitignore                   # Excludes .tgcloud/ and node_modules/
-```
-
-## Environment & Authentication
-
-| Variable / Token | Where it comes from | Description |
+| Layer | Technology | Why |
 | --- | --- | --- |
-| **CLI Access Token** | `@BotFather` → Bot → Serverless → CLI Access | Used by `npx tgcloud login` to authenticate deployment |
-| **Bot API Token** | Handled automatically by Telegram Serverless | The built-in `sdk` automatically authorizes Bot API calls |
+| **Language** | TypeScript 5.7 (ESM) | Full type safety and modern JavaScript features |
+| **Runtime** | Node.js 20+ LTS | High performance, stable LTS runtime |
+| **Bot Framework** | grammY | Modern, native TypeScript support, long polling |
+| **TTS Engine** | Microsoft Edge Neural Voices | **100% free**, ultra-realistic speech, zero API keys |
+| **Fallback TTS** | Google Translate TTS API | Automatic redundancy for 100% uptime |
+| **24/7 Host** | Render.com / Docker | Free cloud hosting via `render.yaml` / `Dockerfile` |
 
-## Key Design Decisions
+---
 
-1. **Telegram Serverless over Self-Hosted**: Code runs 24/7 on Telegram's infrastructure with zero hosting cost or server maintenance.
-2. **URL-based Voice Delivery (`sendVoice`)**: Telegram Bot API's `sendVoice` natively accepts audio URLs. We supply a direct free TTS audio stream URL without requiring local disk storage.
-3. **Event-Driven Handlers**: No polling loop or custom webhook server needed; Telegram automatically routes incoming updates to `handlers/message.js`.
-4. **Local Dry-Run Testing**: Uses `npx tgcloud run handlers/message '{...}'` to test logic locally without deploying.
+## Telegram Commands & Menu
 
-## Source of Truth
-
-> **The code is the source of truth.** For implementation details, refer to `handlers/message.js`, `lib/tts.js`, and `lib/validator.js`.
+- `/start` — Welcome message and current voice status
+- `/voice` / `/menu` / `/settings` — Interactive inline menu for **👨 Male** / **👩 Female** voice selection
+- `/help` — Detailed rules in English and Persian
+- Bottom Persistent Menu Buttons: `[🎙️ Choose Voice]` and `[❓ Help]`

@@ -1,72 +1,70 @@
-# Project State — Dynamic Tracker (Telegram Serverless)
+# Project State — Dynamic Tracker
 
 > **Rule:** This file is a living document. It MUST be updated with every meaningful change. Prune obsolete decisions. Reflect real-time project state.
 
 ## Active Architecture
 
-- **Pattern**: Telegram Serverless Architecture ([core.telegram.org/bots/serverless](https://core.telegram.org/bots/serverless))
-- **Execution Target**: Telegram V8 Isolate Cloud (24/7 on Telegram's servers)
-- **Deployment Tool**: `@tgcloud/cli` (`npx tgcloud push`)
+- **Pattern**: Single-process Telegram bot with Long Polling
+- **Entry point**: `src/index.ts` (< 30 lines coordinator)
 - **Modules**:
-  - `handlers/message.js` — Telegram update entry point (commands `/start`, `/help`, and text routing)
-  - `lib/validator.js` — Input validation (English characters, length limits, empty/emoji filtering)
-  - `lib/tts.js` — Free TTS voice generation / audio URL builder
-  - `AGENTS.md` — AI coordinator & project reference (under 100 lines)
-- **Data Flow**: Telegram Serverless Event → `handlers/message.js` → `lib/validator.js` → `lib/tts.js` → `api.sendVoice`
+  - `src/bot.ts` — grammY bot instance, commands (`/start`, `/help`) & text handler
+  - `src/tts.ts` — Google TTS API wrapper (text $\rightarrow$ audio buffer)
+  - `src/validator.ts` — Input validation (English characters, length limits, empty/emoji filtering)
+  - `src/config.ts` — Environment variable loading & validation (`TELEGRAM_BOT_TOKEN`)
+  - `AGENTS.md` — AI coordinator & project router (< 100 lines)
+- **Data flow**: Telegram Update $\rightarrow$ `src/bot.ts` $\rightarrow$ `src/validator.ts` $\rightarrow$ `src/tts.ts` $\rightarrow$ Telegram `ctx.replyWithVoice`
 
 ## Current Dependencies
 
-| Package        | Version | Purpose                                       | Status     |
-| -------------- | ------- | --------------------------------------------- | ---------- |
-| `@tgcloud/cli` | latest  | Telegram Serverless CLI (deploy, test, diff) | 🔲 Planned |
-| `sdk`          | runtime | Built-in Telegram Serverless API & DB SDK     | 🔲 Runtime |
+| Package | Version | Purpose | Status |
+| --- | --- | --- | --- |
+| `grammy` | `^1.35.0` | Telegram Bot framework | ✅ Active |
+| `google-tts-api` | `^2.0.2` | 100% Free Text-to-Speech engine | ✅ Active |
+| `dotenv` | `^16.4.7` | Env var loading | ✅ Active |
+| `tsx` | `^4.19.3` | TypeScript dev runner | ✅ Active |
+| `typescript` | `^5.7.3` | TypeScript compiler | ✅ Active |
 
 ## Completed Milestones
 
 - [x] Project repository initialized
-- [x] Node.js LTS (v24) & npm installed and verified on system
-- [x] Documentation updated for Telegram Serverless architecture
-- [ ] Phase 2: Project setup & `@tgcloud/cli` configuration
-- [ ] Phase 3: Implement `lib/validator.js` and `lib/tts.js`
-- [ ] Phase 4: Implement `handlers/message.js`
-- [ ] Phase 5: Test locally with `npx tgcloud run` and deploy with `npx tgcloud push`
+- [x] Node.js LTS (v24) & npm verified
+- [x] Architecture & documentation harness established
+- [x] Package dependencies installed & configured (`grammy`, `google-tts-api`, `dotenv`, `tsx`, `typescript`)
+- [x] Core modules implemented (`src/config.ts`, `src/validator.ts`, `src/tts.ts`, `src/bot.ts`, `src/index.ts`)
+- [x] AI agent coordinator `AGENTS.md` created (< 100 lines)
+- [x] TypeScript type checking (`tsc --noEmit`) verified with 0 errors
+- [x] Automated unit & TTS synthesis tests in `tests/test-pipeline.ts` passed
 
 ## Active Decisions
 
 | Decision | Status | Rationale |
 | --- | --- | --- |
-| Use Telegram Serverless | ✅ Final | Official Telegram hosting; zero servers, zero cost, 24/7 uptime |
-| Event handlers (`handlers/`) | ✅ Final | Native Telegram V8 architecture without long polling or servers |
-| `api.sendVoice` with Audio URL | ✅ Final | Direct voice delivery without needing a local disk or complex storage |
-| Free Web TTS Stream | ✅ Final | 100% free, no API keys, instantaneous conversion |
-| `AGENTS.md` coordinator | ✅ Final | Under 100 lines, guides AI and CLI tooling per Harness Tip 4 |
+| Use grammY framework | ✅ Final | Modern, native TypeScript support, active maintenance |
+| Use google-tts-api | ✅ Final | 100% free, zero API keys, supports chunking for long text |
+| Long Polling via `bot.start()` | ✅ Final | Zero-config, direct connection to Telegram servers |
+| Memory Buffer Voice Delivery | ✅ Final | Direct buffer upload via `ctx.replyWithVoice`, no disk I/O bottlenecks |
+| Strict validation rules | ✅ Final | Rejects empty, emoji-only, non-English text, and >1000 chars |
 
 ---
 
 ## Technical Aspects — Harness Engineering Principles Applied
 
 ### Principle: You Make the Decisions; the Agent Does the Typing (Tip 1)
-All architectural decisions (switching to Telegram Serverless, `@tgcloud/cli`, URL-based TTS audio streaming) are explicitly supervisor-guided. Code files contain comments referencing these decisions.
+All architectural choices are documented and reflected with comments in source files (`src/config.ts`, `src/validator.ts`, `src/tts.ts`, `src/bot.ts`, `src/index.ts`).
 
 ### Principle: Point Docs at Live Code, Don't Describe It (Tip 3)
-- Message handler → See `handlers/message.js`
-- TTS engine → See `lib/tts.js`
-- Validator → See `lib/validator.js`
+- Bot setup & routing $\rightarrow$ [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts)
+- TTS synthesis logic $\rightarrow$ [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts)
+- Input validation $\rightarrow$ [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts)
+- Config loading $\rightarrow$ [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts)
+- Entry point $\rightarrow$ [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts)
 
 ### Principle: Keep Main Coordinator Under 100 Lines (Tip 4)
-`AGENTS.md` is kept concise (<100 lines) acting strictly as the router/table of contents for agents and the `@tgcloud` environment.
+- `AGENTS.md` is strictly under 100 lines.
+- `src/index.ts` is strictly under 30 lines.
 
 ### Principle: Define 'Done' as Something You Can See (Tip 13)
-Every task in `tasks.md` defines clear verification criteria:
-- Dry-run passing via `npx tgcloud run`
-- Real-time response in Telegram chat after `npx tgcloud push`
-
-### Principle: Implement by Logical Units, Not List Order (Tip 14)
-Logical dependency order:
-1. `lib/validator.js` (Pure logic)
-2. `lib/tts.js` (Audio URL generation)
-3. `handlers/message.js` (Routing & Bot API calls)
-4. Integration & deployment with `tgcloud`
+All tests in `tests/test-pipeline.ts` executed with visible verification logs (validation + 32KB audio buffer synthesis).
 
 ---
 
@@ -74,9 +72,12 @@ Logical dependency order:
 
 | File | Purpose | Status |
 | --- | --- | --- |
-| `handlers/message.js` | Main message & command handler | 🔲 Planned |
-| `lib/validator.js` | English text & constraint validator | 🔲 Planned |
-| `lib/tts.js` | TTS audio URL generation helper | 🔲 Planned |
-| `AGENTS.md` | Coordinator router for AI / tgcloud | 🔲 Planned |
-| `package.json` | Project scripts & CLI configuration | 🔲 Planned |
-| `.gitignore` | Excludes `.tgcloud/` credentials | 🔲 Planned |
+| [`src/index.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/index.ts) | Entry point & graceful shutdown | ✅ Complete |
+| [`src/bot.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/bot.ts) | Bot routing & voice message response | ✅ Complete |
+| [`src/tts.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/tts.ts) | Google TTS synthesis pipeline | ✅ Complete |
+| [`src/validator.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/validator.ts) | English text & length validation | ✅ Complete |
+| [`src/config.ts`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/src/config.ts) | Env var validation (`TELEGRAM_BOT_TOKEN`) | ✅ Complete |
+| [`AGENTS.md`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/AGENTS.md) | AI agent coordinator | ✅ Complete |
+| [`package.json`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/package.json) | Dependencies & npm scripts | ✅ Complete |
+| [`.gitignore`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.gitignore) | Git exclusion rules | ✅ Complete |
+| [`.env`](file:///c:/dev/projects/personal%20projects/text-to-audio-telegram-bot/.env) | Secret bot token | ✅ Configured |

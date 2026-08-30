@@ -1,13 +1,13 @@
 /**
  * Harness Engineering Tip 1 & Tip 14: Bot Handlers and Routing Module.
- * Connects Telegram updates to validation and TTS pipelines using grammY,
- * supporting English/Persian languages and Male/Female voice switching with
- * persistent bottom menus and inline selection cards.
+ * Connects Telegram updates to validation, TTS, and STT pipelines using grammY,
+ * supporting bidirectional Text-to-Audio and Audio-to-Text for English and Persian.
  */
 import { Bot, InlineKeyboard, Keyboard, InputFile } from "grammy";
 import { config } from "./config.js";
 import { validateTextInput } from "./validator.js";
 import { synthesizeSpeech, VoiceGender } from "./tts.js";
+import { transcribeAudio } from "./stt.js";
 
 export const bot = new Bot(config.telegramBotToken);
 
@@ -54,12 +54,15 @@ bot.command("start", async (ctx) => {
   const currentVoice = getUserVoiceGender(userId);
 
   const welcomeMessage =
-    `👋 *Welcome to Text-to-Audio Bot!* / *به ربات تبدیل متن به صدا خوش آمدید!*\n\n` +
-    `🇬🇧 Send any English text to get spoken voice notes.\n` +
-    `🇮🇷 هر متن فارسی ارسال کنید تا به صوت طبیعی تبدیل شود.\n\n` +
+    `👋 *Welcome to Text-to-Audio & Audio-to-Text Bot!*\n` +
+    `*به ربات تبدیل دوطرفه متن به صدا و صدا به متن خوش آمدید!*\n\n` +
+    `🇬🇧 *Text ➔ Voice*: Send English text to get spoken voice notes.\n` +
+    `🇬🇧 *Voice ➔ Text*: Send English voice notes to transcribe into text.\n\n` +
+    `🇮🇷 *متن ➔ صدا*: متن فارسی ارسال کنید تا به صوت تبدیل شود.\n` +
+    `🇮🇷 *صدا ➔ متن*: ویس یا فایل صوتی بفرستید تا به متن تبدیل شود.\n\n` +
     `⚙️ *Current Voice / صدای انتخابی شما:*\n` +
     `👉 *${currentVoice === "male" ? "👨 Male Voice (صدای مرد)" : "👩 Female Voice (صدای زن)"}*\n\n` +
-    `_Tap a button below to switch voice, or simply send text to convert:_`;
+    `_Tap below to switch voice or send text/voice to start:_`;
 
   await ctx.reply(welcomeMessage, {
     parse_mode: "Markdown",
@@ -109,13 +112,17 @@ bot.hears(["🎙️ Choose Voice (انتخاب صدا)", "Choose Voice", "تغی
 bot.hears(["❓ Help (راهنما)", "Help", "راهنما"], async (ctx) => {
   const helpMessage =
     `📖 *How to use this bot / راهنمای استفاده:*\n\n` +
-    `1. Send any English (🇬🇧) or Persian (🇮🇷) text.\n` +
-    `2. The bot will automatically detect the language and synthesize natural voice audio.\n` +
-    `3. Use the menu buttons or /voice to switch between Male 👨 and Female 👩 voice.\n\n` +
+    `1️⃣ *Text to Audio (متن به صدا):*\n` +
+    `• Send English (🇬🇧) or Persian (🇮🇷) text.\n` +
+    `• Bot automatically synthesizes natural voice notes.\n` +
+    `• Switch voice gender anytime with /voice (👨 Male / 👩 Female).\n\n` +
+    `2️⃣ *Audio to Text (صدا به متن):*\n` +
+    `• Send or forward any Voice message (ویس) or Audio file.\n` +
+    `• Bot transcribes it into English or Persian text.\n\n` +
     `*Rules & Limitations:*\n` +
-    `• Max length: ${config.maxTextLength} characters per message.\n` +
-    `• Supported: English & Persian (فارسی).\n\n` +
-    `🎙️ Enjoy high-quality voice messages!`;
+    `• Max text length: ${config.maxTextLength} characters.\n` +
+    `• 100% Free & Unlimited.\n\n` +
+    `🎙️ Enjoy high-quality voice and text conversion!`;
 
   await ctx.reply(helpMessage, { parse_mode: "Markdown" });
 });
@@ -146,15 +153,76 @@ bot.callbackQuery(["voice_male", "voice_female"], async (ctx) => {
 bot.command("help", async (ctx) => {
   const helpMessage =
     `📖 *How to use this bot / راهنمای استفاده:*\n\n` +
-    `1. Send any English (🇬🇧) or Persian (🇮🇷) text.\n` +
-    `2. The bot will automatically detect the language and synthesize natural voice audio.\n` +
-    `3. Use the menu or /voice to switch between Male 👨 and Female 👩 voice.\n\n` +
-    `*Rules & Limitations:*\n` +
+    `1️⃣ *Text to Audio (متن به صدا):*\n` +
+    `• Send English (🇬🇧) or Persian (🇮🇷) text.\n` +
+    `• Bot synthesizes natural voice audio.\n\n` +
+    `2️⃣ *Audio to Text (صدا به متن):*\n` +
+    `• Send or forward any Voice note (ویس) or Audio file.\n` +
+    `• Bot transcribes speech into text.\n\n` +
+    `*Rules:*\n` +
     `• Max length: ${config.maxTextLength} characters.\n` +
-    `• Supported: English & Persian (فارسی).\n\n` +
-    `🎙️ Enjoy high-quality voice messages!`;
+    `• Supported: English & Persian (فارسی).`;
 
   await ctx.reply(helpMessage, { parse_mode: "Markdown" });
+});
+
+// Voice message handler: Audio-to-Text pipeline
+bot.on(["message:voice", "message:audio"], async (ctx) => {
+  try {
+    await ctx.replyWithChatAction("typing");
+  } catch {
+    // Non-fatal
+  }
+
+  try {
+    const file = await ctx.getFile();
+    if (!file.file_path) {
+      await ctx.reply("⚠️ Could not download voice message. Please try again.");
+      return;
+    }
+
+    const fileUrl = `https://api.telegram.org/file/bot${config.telegramBotToken}/${file.file_path}`;
+    const response = await fetch(fileUrl);
+    const audioBuffer = Buffer.from(await response.arrayBuffer());
+
+    const isMp3 = file.file_path.toLowerCase().endsWith(".mp3");
+    const mimeType = isMp3 ? "audio/mp3" : "audio/ogg";
+
+    const transcription = await transcribeAudio(audioBuffer, mimeType);
+
+    if (transcription.text && transcription.text.trim().length > 0) {
+      const langLabel =
+        transcription.language === "fa" ? "🇮🇷 Persian (فارسی)" : "🇬🇧 English";
+      await ctx.reply(
+        `📝 *Transcription / متن پیاده‌سازی شده:*\n\n` +
+        `"${transcription.text}"\n\n` +
+        `🌐 _Language / زبان: ${langLabel}_`,
+        {
+          parse_mode: "Markdown",
+          reply_parameters: { message_id: ctx.message.message_id },
+        }
+      );
+    } else {
+      await ctx.reply(
+        "⚠️ *Could not recognize speech clearly.*\n" +
+        "Please speak clearly or try sending a shorter voice message.\n\n" +
+        "⚠️ صدای ارسالی واضح نبود. لطفاً واضح‌تر صحبت کنید یا پیام کوتاه‌تری ارسال فرمایید.",
+        {
+          parse_mode: "Markdown",
+          reply_parameters: { message_id: ctx.message.message_id },
+        }
+      );
+    }
+  } catch (err) {
+    console.error("STT Transcription error:", err);
+    await ctx.reply(
+      "⚠️ An error occurred while transcribing audio. Please try again later.\n" +
+      "⚠️ در تبدیل صوت به متن خطایی رخ داد. لطفاً مجدداً تلاش کنید.",
+      {
+        reply_parameters: { message_id: ctx.message.message_id },
+      }
+    );
+  }
 });
 
 // Text message handler: Core TTS pipeline
@@ -173,7 +241,7 @@ bot.on("message:text", async (ctx) => {
   // Show "recording voice..." status in Telegram UI
   try {
     await ctx.replyWithChatAction("record_voice");
-  } catch (err) {
+  } catch {
     // Non-fatal if chat action fails
   }
 

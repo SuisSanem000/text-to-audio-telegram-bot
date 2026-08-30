@@ -1,19 +1,37 @@
-# GitHub Copilot PR Review — Setup Guide
+# AI-Powered PR Review — Setup Guide
 
-> **Purpose**: Step-by-step instructions for enabling automatic AI code review on every Pull Request using GitHub Copilot. Free for public repositories.
+> **Purpose**: Step-by-step instructions for enabling automatic AI code review on every Pull Request. Covers both **CodeRabbit** (free for all repos) and **GitHub Copilot** (free for public repos only).
+
+> ⚠️ **Private Repo Users**: GitHub Copilot rulesets are NOT enforced on private repos with free personal accounts. Use **CodeRabbit** instead — it's free for both public and private repos.
 
 ---
 
-## What Is Copilot Code Review?
+## Recommended: CodeRabbit (Free for ALL Repos)
 
-GitHub Copilot can automatically review every Pull Request opened against your repository. It:
-- Reads the diff (what changed)
-- Posts inline comments identifying bugs, security issues, style problems, and improvement suggestions
-- Runs on an agentic architecture using GitHub Actions under the hood
+The fastest way to get AI code review on every PR — works on public AND private repos.
+
+### Setup (30 seconds)
+1. Go to **https://github.com/apps/coderabbitai**
+2. Click **Install**
+3. Select your repository (or all repositories)
+4. Done! CodeRabbit automatically reviews every future PR
+
+### What It Does
+- Posts a detailed **summary comment** on every PR (what changed, why, potential issues)
+- Adds **inline code comments** on specific lines with bug/security/style suggestions
+- Supports **conversation** — you can reply to its comments and it responds
+- Zero configuration needed (works out of the box)
+
+---
+
+## Alternative: GitHub Copilot Rulesets (Free for PUBLIC Repos Only)
+
+GitHub Copilot can automatically review PRs, but **only on public repos** with a free GitHub account.
 
 **Important notes:**
 - Copilot reviews are **comment-only** — they don't block merges or count as required approvals
 - **Free for public repositories** (uses AI Credits for private repos)
+- Rulesets are NOT enforced on private repos unless you have a GitHub Team/Enterprise plan
 - You can customize what Copilot looks for using `.github/copilot-instructions.md`
 
 ---

@@ -150,46 +150,108 @@ This workflow applies to **any project** using this harness. Every feature lives
 
 ---
 
-## 🤖 THE PROMPT (Copy & Paste to Your AI Agent)
+## 🤖 HOW TO USE — Just Say "start"
 
-> **Instructions**: Copy everything below the line and paste it into your AI coding agent. Make sure you have filled in the PROJECT CONFIGURATION section above first.
+> **Instructions**: After filling in the PROJECT CONFIGURATION above, open your AI coding agent and say: **"start"**. The agent will read this file and do everything automatically.
+
+When the agent sees "start" and this file exists in the repo, it must execute the following automated sequence:
 
 ---
+
+### The Automated Sequence
 
 ```
 Read the file documentation/ai_starter_prompt.md in this repository.
 
-Using the PROJECT CONFIGURATION at the top of that file, implement the complete
-Harness Engineering structure for this project:
+Using the PROJECT CONFIGURATION at the top of that file, execute this
+COMPLETE AUTOMATED SEQUENCE. Do NOT stop to ask questions — do everything
+in order and only stop if you hit an external blocker (write it to
+documentation/blocked.md and halt).
 
-1. Create AGENTS.md in the project root as a <100 line router/coordinator file.
+PHASE 1 — CREATE BRANCH
+========================
+git checkout main && git pull origin main
+git checkout -b setup/harness-engineering
+
+PHASE 2 — BUILD THE HARNESS (create all files)
+===============================================
+
+1. Create AGENTS.md in the project root as a <100 line router/coordinator.
    It must contain:
    - Project overview (from the configuration)
    - Key modules & source of truth (point to actual source files)
    - Documentation harness (point to each documentation/ file)
    - Golden rules (4-5 project-specific rules)
 
-2. Create all documentation files listed in the "What Gets Created" section
-   of ai_starter_prompt.md. Each file should be populated with real,
-   project-specific content — not placeholders.
+2. Create ALL documentation files listed in the "What Gets Created" section.
+   Each file must be populated with REAL project-specific content — not
+   placeholders:
+   - documentation/ai_starter_prompt.md     (keep this file as-is)
+   - documentation/project_description.md   (architecture, flow, tech stack)
+   - documentation/project_technical.md     (technical principles, harness mapping)
+   - documentation/state.md                 (live state tracker)
+   - documentation/tasks.md                 (actionable checklist)
+   - documentation/feature_workflow.md      (PR-based feature dev guide)
+   - documentation/harness.md               (copy the 29 tips from this file)
+   - documentation/copilot_pr_review_guide.md (Copilot + CodeRabbit setup)
+   - documentation/learnings.md             (empty template, ready for entries)
+   - documentation/tech-debt-tracker.md     (empty template with table headers)
+   - documentation/blocked.md              (empty, "no active blockers")
 
 3. Create .github/workflows/ci.yml with a CI pipeline appropriate for the
    tech stack (typecheck + build + test on push and pull_request to main).
 
-4. Create .github/copilot-instructions.md with project-specific review rules.
+4. Create .github/copilot-instructions.md with project-specific review rules
+   covering: architecture integrity, cost constraints, code standards,
+   security (no hardcoded secrets), and documentation requirements.
 
 5. Update README.md with:
    - Project description and features
    - Architecture flow diagram (ASCII)
-   - Technology & Framework Reference section (what each tool is, why it was
-     chosen, link to official docs — NO code explanations)
+   - Technology & Framework Reference section (what each tool is, why it
+     was chosen, link to official docs — NO inline code explanations)
    - Getting Started instructions
    - Project structure tree
+   - Documentation table linking to all documentation/ files
 
-6. Follow all 29 Harness Engineering principles from the reference section.
+PHASE 3 — VERIFY
+=================
+Run the project's typecheck and build commands. Fix any errors.
+Verify AGENTS.md is under 100 lines.
 
-7. Commit with a detailed message explaining what was created and why.
+PHASE 4 — COMMIT & PUSH
+========================
+git add .
+git commit -m "docs: bootstrap Harness Engineering structure" \
+           -m "Created: AGENTS.md, all documentation/ files, CI pipeline,
+Copilot instructions, and README with technology reference.
+Following all 29 Harness Engineering principles."
+git push -u origin setup/harness-engineering
 
-After completing, run the project's typecheck and build commands to verify
-everything compiles cleanly.
+PHASE 5 — REPORT
+=================
+Tell the user:
+1. Branch 'setup/harness-engineering' has been pushed.
+2. Open this link to create and merge the PR:
+   https://github.com/[REPO_URL]/pull/new/setup/harness-engineering
+3. After merging, enable AI PR review by installing CodeRabbit:
+   https://github.com/apps/coderabbitai — free for all repos (public + private).
+4. Future features should follow documentation/feature_workflow.md
 ```
+
+---
+
+## 🔧 Enabling AI PR Review (After Merging the PR)
+
+### Option A: CodeRabbit (Recommended — Free for ALL repos)
+1. Go to **https://github.com/apps/coderabbitai**
+2. Click **Install** → Select your repository
+3. Done! CodeRabbit automatically reviews every future PR with detailed inline comments.
+
+### Option B: GitHub Copilot Rulesets (Free for PUBLIC repos only)
+1. Repo **Settings** → **Rules** → **Rulesets** → **New branch ruleset**
+2. Target: **Include default branch** (main)
+3. Enable: **Require Copilot code review** → check "Run on each push" + "Run on drafts"
+4. Save
+
+> ⚠️ **Note**: Copilot rulesets are NOT enforced on private repos with free GitHub accounts. Use CodeRabbit instead for private repos.

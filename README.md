@@ -60,6 +60,7 @@ text-to-audio-telegram-bot/
 │   ├── workflows/ci.yml                   # CI pipeline (typecheck + build)
 │   └── copilot-instructions.md            # Custom rules for Copilot PR review
 ├── documentation/                         # Harness Engineering documentation
+│   ├── technology_and_safety_reference.md # Complete non-code guide for all tech & checks
 │   ├── ai_starter_prompt.md               # Reusable AI prompt to bootstrap harness in any repo
 │   ├── feature_workflow.md                # PR-based feature development guide
 │   ├── copilot_pr_review_guide.md         # Guide for CodeRabbit & Copilot PR reviews
@@ -90,6 +91,7 @@ text-to-audio-telegram-bot/
 
 ## 🔧 Technology & Framework Reference
 
+Detailed non-code explanations are in [**`documentation/technology_and_safety_reference.md`**](documentation/technology_and_safety_reference.md):
 - **[grammY](https://grammy.dev/)**: TypeScript-first Telegram Bot framework for Webhooks and Long Polling.
 - **[Microsoft Edge Neural TTS](https://www.npmjs.com/package/node-edge-tts)**: 100% Free high-definition speech synthesis.
 - **[Whisper & Web STT Engine](src/stt.ts)**: 100% Free speech recognition for English and Persian audio notes.
@@ -97,6 +99,7 @@ text-to-audio-telegram-bot/
 - **[Render.com](https://render.com/)**: 24/7 cloud hosting with Webhook auto-wake capability.
 - **[Docker](https://www.docker.com/)**: Multi-stage Alpine containerization.
 - **[GitHub Actions](https://github.com/features/actions)**: Automated CI typechecking and building.
+- **[CodeRabbit AI](https://coderabbit.ai)**: Automated Pull Request safety audits.
 
 ---
 

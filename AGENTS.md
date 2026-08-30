@@ -14,6 +14,7 @@ Bidirectional TypeScript Telegram Bot for Text-to-Audio (TTS) and Audio-to-Text 
 - Config: `src/config.ts` (Environment variable validation)
 
 ## Documentation Harness
+- Tech & Safety Guide: `documentation/technology_and_safety_reference.md`
 - AI Starter Prompt: `documentation/ai_starter_prompt.md`
 - Feature Workflow: `documentation/feature_workflow.md`
 - Copilot & CodeRabbit PR Guide: `documentation/copilot_pr_review_guide.md`
